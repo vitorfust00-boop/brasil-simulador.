@@ -1,196 +1,71 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123c2b">
-<title>Brasil — Simulador de Governo</title>
-<style>
-:root{--bg:#f3f5f1;--card:#fff;--ink:#18231d;--muted:#68756d;--green:#145c3b;--green2:#dceee3;--line:#e1e8e2;--gold:#d9a441;--red:#b84b43;--shadow:0 8px 28px #183b2410}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
-header{background:linear-gradient(120deg,#0e3928,#176542);color:#fff;padding:24px max(18px,calc((100% - 1120px)/2));}
-header .top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:4px 0}header p{margin:5px 0;color:#d6e8dc}.tag{border:1px solid #ffffff55;border-radius:99px;padding:5px 10px;font-size:.78rem}
-main{max-width:1120px;margin:22px auto;padding:0 16px 40px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-button,.filebtn{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer;font-size:.9rem}
-button.secondary,.filebtn{background:#e5eee8;color:#17472f}button.danger{background:#f8e7e5;color:#8c302b}button:disabled{opacity:.45;cursor:not-allowed}
-.filebtn input{display:none}.notice{background:#fff8e8;border:1px solid #f0dfb6;padding:12px 14px;border-radius:12px;color:#634c1e;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:var(--shadow)}
-.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:1.55rem;margin:3px 0}.metric .delta{font-size:.8rem;color:var(--muted)}
-.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-top:14px}.section-title{font-size:1.08rem;margin:0 0 12px}.bar{height:9px;background:#e9efea;border-radius:99px;overflow:hidden;margin:7px 0 4px}.bar span{display:block;height:100%;background:var(--green);border-radius:99px}
-.indicator{margin:13px 0}.indicator-head{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}.indicator-head b{font-variant-numeric:tabular-nums}
-.policy{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.policy h3{font-size:.98rem;margin:0 0 4px}.policy p{font-size:.85rem;color:var(--muted);margin:0 0 9px}.policy-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cost{font-weight:700;color:#245a3d;font-size:.88rem}
-select,input{border:1px solid #cfdad1;border-radius:9px;padding:9px;background:white;color:var(--ink);font:inherit;max-width:100%}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.history{max-height:230px;overflow:auto}.history-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:.87rem}
-footer{max-width:1120px;margin:auto;padding:0 16px 35px;color:var(--muted);font-size:.82rem}footer a{color:var(--green)}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18231d;color:#fff;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}#toast.show{opacity:1}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
-@media(max-width:420px){.grid{gap:8px}.card{padding:12px}.metric strong{font-size:1.3rem}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brasil — Simulador de Governo</title>
+  <meta name="description" content="Simulador político e administrativo de um Brasil fictício: governe, aprove políticas, enfrente crises e eleições ao longo de décadas.">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
- <div class="top"><div><div class="tag">JOGO DE ESTRATÉGIA • PAÍS FICTÍCIO</div><h1>🇧🇷 Brasil — Simulador de Governo</h1><p>Administre recursos, aprove políticas e acompanhe consequências ao longo dos anos.</p></div><div class="tag" id="mandate">Mandato 2027–2030</div></div>
-</header>
-<main>
- <div class="notice"><b>Nota de transparência:</b> esta é uma simulação educativa. Os valores iniciais e os efeitos das políticas são fictícios e simplificados — não são dados oficiais nem previsões. A estrutura foi preparada para receber séries reais do IBGE e de outras instituições.</div>
- <div class="toolbar">
-  <button id="nextYear">Avançar 1 ano ▶</button>
-  <button class="secondary" id="save">Salvar partida</button>
-  <button class="secondary" id="export">Exportar arquivo</button>
-  <label class="filebtn">Importar partida<input type="file" id="import" accept=".json,application/json"></label>
-  <button class="danger" id="reset">Reiniciar país</button>
- </div>
- <section class="grid" id="topMetrics"></section>
- <div class="layout">
-  <section class="card">
-   <h2 class="section-title">Indicadores nacionais</h2>
-   <div id="indicators"></div>
-  </section>
-  <section class="card">
-   <h2 class="section-title">Gabinete presidencial</h2>
-   <p class="muted" style="margin-top:-5px">Escolha uma política pública. Cada ação custa recursos e pode produzir efeitos graduais ou inesperados.</p>
-   <div class="row"><label for="areaFilter">Área:</label><select id="areaFilter"><option value="Todas">Todas</option><option>Educação</option><option>Saúde</option><option>Economia</option><option>Infraestrutura</option><option>Meio ambiente</option><option>Proteção social</option></select></div>
-   <div id="policies"></div>
-  </section>
- </div>
- <div class="layout">
-  <section class="card">
-   <h2 class="section-title">Conselho de governo</h2>
-   <p id="briefing">O país inicia um novo ciclo administrativo. Analise os indicadores e escolha prioridades.</p>
-   <div class="row"><span class="muted">Aprovação popular</span><b id="approval">50%</b></div>
-   <div class="bar"><span id="approvalBar" style="width:50%"></span></div>
-   <p class="muted" style="font-size:.82rem">A aprovação é um indicador abstrato do jogo, não uma pesquisa de opinião real.</p>
-   <h3 style="font-size:.95rem;margin:18px 0 5px">Registro de decisões</h3><div id="history" class="history"></div>
-  </section>
-  <section class="card">
-   <h2 class="section-title">Como jogar</h2>
-   <ol style="padding-left:20px;margin:0">
-    <li>Escolha políticas e observe seus custos.</li>
-    <li>Avance um ano para aplicar os efeitos.</li>
-    <li>Evite gastar mais do que o orçamento permite.</li>
-    <li>Observe efeitos cruzados: educação, renda, saúde e economia interagem.</li>
-    <li>Salve a partida no navegador ou exporte um arquivo JSON.</li>
-   </ol>
-   <p class="muted" style="font-size:.82rem;margin-top:12px">O jogo usa armazenamento local do navegador. Limpar os dados do site pode apagar o salvamento automático; exporte uma cópia para guardar.</p>
-  </section>
- </div>
-</main>
-<footer>
- <b>Fontes oficiais para a futura camada de dados:</b><br>
- <a href="https://www.ibge.gov.br/" target="_blank" rel="noopener">IBGE</a> ·
- <a href="https://www.ipea.gov.br/" target="_blank" rel="noopener">IPEA</a> ·
- <a href="https://www.bcb.gov.br/" target="_blank" rel="noopener">Banco Central</a> ·
- <a href="https://www.tesourotransparente.gov.br/" target="_blank" rel="noopener">Tesouro Transparente</a> ·
- <a href="https://datasus.saude.gov.br/" target="_blank" rel="noopener">DATASUS</a> ·
- <a href="https://www.gov.br/inep/pt-br" target="_blank" rel="noopener">INEP</a>.
- <p>Versão inicial 1.0 · Feito para estudo de políticas públicas. Indicadores em escala de 0 a 100 são abstrações de jogo.</p>
-</footer>
-<div id="toast"></div>
-<script>
-const initialState=()=>({
- year:2027, treasury:100, debt:60, approval:50, policiesApplied:[],
- stats:{education:55,health:60,economy:50,jobs:48,infrastructure:45,environment:52,inequality:68,poverty:55},
- history:[{year:2027,text:"Início da simulação. Os indicadores são fictícios."}]
-});
-const labels={education:"Educação",health:"Saúde",economy:"Economia",jobs:"Emprego",infrastructure:"Infraestrutura",environment:"Meio ambiente",inequality:"Desigualdade (menor é melhor)",poverty:"Pobreza (menor é melhor)"};
-const policies=[
-{id:"literacy",area:"Educação",name:"Pacto de alfabetização",cost:8,desc:"Formação docente, materiais e acompanhamento da alfabetização.",effects:{education:5,poverty:-1},lag:{education:2}},
-{id:"schools",area:"Educação",name:"Reforma e conectividade escolar",cost:12,desc:"Melhorias físicas, bibliotecas, acessibilidade e internet.",effects:{education:3,infrastructure:2},lag:{education:2}},
-{id:"primary",area:"Saúde",name:"Fortalecer a atenção básica",cost:10,desc:"Equipes de saúde da família, prevenção e atendimento local.",effects:{health:5,poverty:-1},lag:{health:2}},
-{id:"hospitals",area:"Saúde",name:"Modernização da rede hospitalar",cost:15,desc:"Equipamentos, regulação e ampliação da capacidade de atendimento.",effects:{health:4},lag:{health:2}},
-{id:"jobs",area:"Economia",name:"Qualificação profissional",cost:7,desc:"Cursos técnicos conectados às necessidades regionais do trabalho.",effects:{jobs:4,economy:2,poverty:-2},lag:{jobs:2}},
-{id:"innovation",area:"Economia",name:"Pesquisa e inovação",cost:11,desc:"Apoio transparente à ciência, tecnologia e produtividade.",effects:{economy:4,jobs:1},lag:{economy:2}},
-{id:"tax",area:"Economia",name:"Simplificação tributária",cost:4,desc:"Revisão de obrigações e redução de complexidade administrativa. O efeito depende do desenho legal.",effects:{economy:2,jobs:1},lag:{economy:2}},
-{id:"transit",area:"Infraestrutura",name:"Transporte público e mobilidade",cost:13,desc:"Corredores de ônibus, integração e acessibilidade.",effects:{infrastructure:5,economy:1},lag:{infrastructure:2}},
-{id:"sanitation",area:"Infraestrutura",name:"Plano de saneamento",cost:14,desc:"Água tratada, coleta e tratamento de esgoto.",effects:{health:2,infrastructure:4,environment:2},lag:{health:2}},
-{id:"forest",area:"Meio ambiente",name:"Prevenção do desmatamento",cost:8,desc:"Monitoramento, prevenção de incêndios e apoio a atividades sustentáveis.",effects:{environment:6},lag:{environment:2}},
-{id:"renewables",area:"Meio ambiente",name:"Energia limpa e eficiência",cost:10,desc:"Eficiência energética e diversificação da matriz.",effects:{environment:4,economy:1},lag:{environment:2}},
-{id:"income",area:"Proteção social",name:"Proteção de renda focalizada",cost:12,desc:"Apoio temporário com critérios públicos e avaliação de resultados.",effects:{poverty:-5,inequality:-3},lag:{poverty:1}},
-{id:"food",area:"Proteção social",name:"Segurança alimentar",cost:9,desc:"Cozinhas comunitárias, alimentação escolar e compras da agricultura familiar.",effects:{poverty:-3,health:2,inequality:-1},lag:{health:1}}
-];
-let state=load();
-function load(){try{return JSON.parse(localStorage.getItem("brasilSimSave"))||initialState()}catch{return initialState()}}
-function persist(){localStorage.setItem("brasilSimSave",JSON.stringify(state))}
-function money(n){return "R$ "+n.toFixed(1).replace(".",",")+" bi"}
-function clamp(n){return Math.max(0,Math.min(100,n))}
-function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
-function addHistory(text){state.history.unshift({year:state.year,text});state.history=state.history.slice(0,40)}
-function render(){
- document.getElementById("mandate").textContent=`Mandato ${2027+Math.floor((state.year-2027)/4)*4}–${2030+Math.floor((state.year-2027)/4)*4}`;
- const metrics=[["Ano",state.year,"Ano da simulação"],["Tesouro",money(state.treasury),"Orçamento fictício disponível"],["Dívida pública",money(state.debt),"Índice simplificado em R$ bi fictícios"],["Políticas",state.policiesApplied.length,"Ações aprovadas"]];
- document.getElementById("topMetrics").innerHTML=metrics.map(m=>`<div class="card metric"><small>${m[0]}</small><strong>${m[1]}</strong><span class="delta">${m[2]}</span></div>`).join("");
- document.getElementById("indicators").innerHTML=Object.entries(state.stats).map(([k,v])=>`<div class="indicator"><div class="indicator-head"><span>${labels[k]}</span><b>${Math.round(v)}/100</b></div><div class="bar"><span style="width:${v}%"></span></div></div>`).join("");
- document.getElementById("approval").textContent=Math.round(state.approval)+"%";
- document.getElementById("approvalBar").style.width=state.approval+"%";
- document.getElementById("history").innerHTML=state.history.map(h=>`<div class="history-item"><b>${h.year}</b> — ${escapeHtml(h.text)}</div>`).join("");
- renderPolicies();
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderPolicies(){
- let area=document.getElementById("areaFilter").value;
- let list=policies.filter(p=>area==="Todas"||p.area===area);
- document.getElementById("policies").innerHTML=list.map(p=>`<div class="policy"><h3>${p.name}</h3><p>${p.desc}</p><div class="policy-foot"><span class="cost">${money(p.cost)}</span><button data-policy="${p.id}" ${state.treasury<p.cost?"disabled":""}>Aprovar política</button></div></div>`).join("");
- document.querySelectorAll("[data-policy]").forEach(b=>b.addEventListener("click",()=>applyPolicy(b.dataset.policy)));
-}
-function applyPolicy(id){
- const p=policies.find(x=>x.id===id);if(!p||state.treasury<p.cost)return;
- state.treasury-=p.cost;state.policiesApplied.push({id,year:state.year,effects:p.effects,lag:p.lag,name:p.name});
- // Apply a small portion immediately; remaining impact arrives over later turns.
- Object.entries(p.effects).forEach(([k,v])=>state.stats[k]=clamp(state.stats[k]+v*.25));
- addHistory(`Política aprovada: ${p.name} (custo ${money(p.cost)}).`);
- persist();render();toast("Política aprovada.");
-}
-function nextYear(){
- state.year++;
- // Delayed policy impacts, spread over multiple years.
- state.policiesApplied.forEach(p=>{
-   const age=state.year-p.year;
-   if(age>=1&&age<=3)Object.entries(p.effects).forEach(([k,v])=>state.stats[k]=clamp(state.stats[k]+v*.25));
- });
- // Simple interactions and annual pressures, intentionally transparent and illustrative.
- const s=state.stats;
- if(s.education>60){s.jobs=clamp(s.jobs+.35);s.economy=clamp(s.economy+.2)}
- if(s.health>65)s.jobs=clamp(s.jobs+.15);
- if(s.environment<35)s.health=clamp(s.health-.35);
- if(s.economy<40){s.jobs=clamp(s.jobs-.5);state.treasury=Math.max(0,state.treasury-1.5)}
- // Routine revenue and baseline spending.
- state.treasury+=8;
- state.treasury=Math.max(0,state.treasury-5);
- state.debt=Math.max(0,state.debt+(state.treasury<5?3:-.5));
- const positive=(s.education+s.health+s.economy+s.jobs+s.infrastructure+s.environment)/6;
- const social=100-((s.inequality+s.poverty)/2);
- state.approval=clamp(state.approval+(positive>58?1:-.7)+(social>45?.3:-.4));
- let event;
- const events=[
-  {text:"Ano sem evento extraordinário: políticas seguem em implementação.",fn:()=>{}},
-  {text:"Enchentes exigem resposta emergencial. O Tesouro arca com custos adicionais.",fn:()=>{state.treasury=Math.max(0,state.treasury-3);s.infrastructure=clamp(s.infrastructure-.7)}},
-  {text:"Uma parceria de pesquisa amplia a capacidade de inovação.",fn:()=>{s.economy=clamp(s.economy+1)}},
-  {text:"Pressão sobre preços reduz o poder de compra no cenário fictício.",fn:()=>{s.jobs=clamp(s.jobs-.7);state.approval=clamp(state.approval-1)}}
- ];
- event=events[Math.floor(Math.random()*events.length)];event.fn();
- addHistory(`Ano ${state.year}: ${event.text}`);
- if((state.year-2027)%4===0)addHistory("Fim de mandato: começa um novo ciclo de quatro anos.");
- persist();render();toast("Ano avançado. Consulte o histórico.");
- document.getElementById("briefing").textContent=event.text;
-}
-document.getElementById("nextYear").onclick=nextYear;
-document.getElementById("save").onclick=()=>{persist();toast("Partida salva neste navegador.")};
-document.getElementById("areaFilter").onchange=renderPolicies;
-document.getElementById("export").onclick=()=>{
- const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=`brasil-simulacao-${state.year}.json`;a.click();URL.revokeObjectURL(url);toast("Arquivo exportado.");
-};
-document.getElementById("import").onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{const data=JSON.parse(await f.text());if(!data.stats||!data.history||typeof data.year!=="number")throw Error();
- state=data;persist();render();toast("Partida importada.");
- }catch{toast("Arquivo inválido ou incompatível.");}e.target.value="";
-};
-document.getElementById("reset").onclick=()=>{
- if(confirm("Reiniciar a simulação? Exporte sua partida antes, se quiser guardá-la.")){state=initialState();persist();render();document.getElementById("briefing").textContent="O país inicia um novo ciclo administrativo.";toast("Nova partida iniciada.");}
-};
-render();
-</script>
+  <header class="topo">
+    <div class="topo-linha">
+      <div class="marca"><span class="bandeira" aria-hidden="true"></span> Simulador de Governo</div>
+      <div class="gov-info" id="govInfo"></div>
+      <div class="ano-grande" id="anoAtual">—</div>
+    </div>
+    <div class="medidores" id="medidores"></div>
+    <div class="tempo" id="barraTempo">
+      <span>Avançar:</span>
+      <button class="prim" data-anos="1">+1 ano</button>
+      <button data-anos="5">+5</button>
+      <button data-anos="10">+10</button>
+      <button data-anos="20">+20</button>
+      <button data-anos="30">+30</button>
+      <button data-anos="50">+50</button>
+    </div>
+  </header>
+
+  <nav class="abas" id="abas">
+    <button data-aba="painel" class="ativa">Painel</button>
+    <button data-aba="economia">Economia</button>
+    <button data-aba="social">Social</button>
+    <button data-aba="orcamento">Orçamento</button>
+    <button data-aba="politicas">Políticas</button>
+    <button data-aba="congresso">Congresso</button>
+    <button data-aba="regioes">Regiões</button>
+    <button data-aba="acontecimentos">Acontecimentos</button>
+    <button data-aba="eleicoes">Eleições</button>
+    <button data-aba="relatorios">Relatórios</button>
+    <button data-aba="partidas">Partidas</button>
+    <button data-aba="fontes">Fontes</button>
+  </nav>
+
+  <main>
+    <section class="secao ativa" id="sec-painel"></section>
+    <section class="secao" id="sec-economia"></section>
+    <section class="secao" id="sec-social"></section>
+    <section class="secao" id="sec-orcamento"></section>
+    <section class="secao" id="sec-politicas"></section>
+    <section class="secao" id="sec-congresso"></section>
+    <section class="secao" id="sec-regioes"></section>
+    <section class="secao" id="sec-acontecimentos"></section>
+    <section class="secao" id="sec-eleicoes"></section>
+    <section class="secao" id="sec-relatorios"></section>
+    <section class="secao" id="sec-partidas"></section>
+    <section class="secao" id="sec-fontes"></section>
+  </main>
+
+  <footer>
+    Brasil — Simulador de Governo · versão 2.0 · Projeto educacional. País, pessoas e partidos do jogo são fictícios;
+    dados reais servem apenas como ponto de partida e estão identificados na aba Fontes.
+  </footer>
+
+  <div class="modal-fundo oculto" id="modalFundo"><div class="modal" id="modal"></div></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui.js"></script>
 </body>
 </html>
